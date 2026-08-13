@@ -1,0 +1,334 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   THE 41ST HOUR — design tokens
+   Strict palette. Black ink is the default. Red is for tension, problems and
+   margin annotations. Gold is reserved for payoff moments only. Green appears
+   in exactly one place: the traffic-light data rule.
+   ========================================================================== */
+@theme {
+  --color-paper: #f7f5f0;
+  --color-paper-deep: #f1ece1;
+  --color-paper-edge: #e6dfd1;
+
+  --color-ink: #1a1a1a;
+  --color-ink-soft: #4b4741;
+  --color-ink-faint: #8b857a;
+  --color-rule: #ddd6c7;
+
+  --color-red: #eb1000;
+  --color-red-wash: #fdeeec;
+
+  --color-gold: #f0a500;
+  --color-gold-wash: #fdf3de;
+
+  /* Green exists solely for the GREEN band of the traffic-light data rule. */
+  --color-signal-green: #2e7d4f;
+  --color-signal-green-wash: #edf5ef;
+
+  --font-serif: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-hand: 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+
+    /* Static paper grain. Rendered once as a background image — no runtime cost. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Sticky-nav clearance for in-page anchors. */
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-red);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+}
+
+/* ==========================================================================
+   Scroll reveal
+   Elements fade and lift; illustrations draw themselves on.
+   ========================================================================== */
+@layer components {
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.75s ease var(--reveal-delay, 0ms),
+      transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Illustrations: no lift, just ink appearing on paper. */
+  .reveal-ink {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Every stroke carries pathLength="1", so one dash rule fits any path. */
+  .reveal-ink [data-draw] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.35s cubic-bezier(0.33, 0.68, 0.4, 1)
+      calc(var(--reveal-delay, 0ms) + var(--i, 0) * 85ms);
+  }
+
+  .reveal-ink.is-visible [data-draw] {
+    stroke-dashoffset: 0;
+  }
+
+  /* Solid shapes (eyes, lamps, fills) can't be dashed — they fade instead. */
+  .reveal-ink [data-fill] {
+    opacity: 0;
+    transition: opacity 0.6s ease calc(var(--reveal-delay, 0ms) + var(--i, 0) * 85ms + 340ms);
+  }
+
+  .reveal-ink.is-visible [data-fill] {
+    opacity: 1;
+  }
+
+  /* Organic stagger: siblings begin a beat after one another. */
+  .reveal-ink [data-draw]:nth-child(2),
+  .reveal-ink [data-fill]:nth-child(2) {
+    --i: 1;
+  }
+  .reveal-ink [data-draw]:nth-child(3),
+  .reveal-ink [data-fill]:nth-child(3) {
+    --i: 2;
+  }
+  .reveal-ink [data-draw]:nth-child(4),
+  .reveal-ink [data-fill]:nth-child(4) {
+    --i: 3;
+  }
+  .reveal-ink [data-draw]:nth-child(5),
+  .reveal-ink [data-fill]:nth-child(5) {
+    --i: 4;
+  }
+  .reveal-ink [data-draw]:nth-child(6),
+  .reveal-ink [data-fill]:nth-child(6) {
+    --i: 5;
+  }
+  .reveal-ink [data-draw]:nth-child(7),
+  .reveal-ink [data-fill]:nth-child(7) {
+    --i: 6;
+  }
+  .reveal-ink [data-draw]:nth-child(8),
+  .reveal-ink [data-fill]:nth-child(8) {
+    --i: 7;
+  }
+  .reveal-ink [data-draw]:nth-child(9),
+  .reveal-ink [data-fill]:nth-child(9) {
+    --i: 8;
+  }
+  .reveal-ink [data-draw]:nth-child(n + 10),
+  .reveal-ink [data-fill]:nth-child(n + 10) {
+    --i: 9;
+  }
+
+  /* --- Ink primitives ---------------------------------------------------- */
+
+  .ink-rule {
+    height: 1px;
+    background: var(--color-rule);
+    border: 0;
+  }
+
+  .annotation {
+    font-family: var(--font-hand);
+    color: var(--color-red);
+    font-size: 1.3rem;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+  }
+
+  .eyebrow {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.19em;
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  /* Hand-drawn card: soft irregular corners, thin ink border. */
+  .paper-card {
+    background: color-mix(in srgb, var(--color-paper) 55%, #fff);
+    border: 1.5px solid var(--color-ink);
+    border-radius: 22px 18px 24px 16px;
+  }
+
+  .paper-card-soft {
+    background: color-mix(in srgb, var(--color-paper) 55%, #fff);
+    border: 1.5px solid var(--color-rule);
+    border-radius: 20px 16px 22px 18px;
+  }
+
+  /* Hand-underlined link */
+  .ink-link {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-rule);
+    transition: text-decoration-color 0.2s ease;
+  }
+  .ink-link:hover {
+    text-decoration-color: var(--color-red);
+  }
+}
+
+/* ==========================================================================
+   Reduced motion — calm site, calmer still.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal,
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .reveal-ink [data-draw] {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  .reveal-ink [data-fill] {
+    opacity: 1;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Print — "Download the full policy (PDF)" prints just the policy.
+   ========================================================================== */
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    background-image: none !important;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .reveal,
+  .reveal-ink {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .reveal-ink [data-draw] {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .reveal-ink [data-fill] {
+    opacity: 1 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* When the policy button is pressed we isolate the policy document.
+     Everything else is removed from the layout rather than just hidden —
+     `visibility: hidden` would keep its height and print nine blank pages. */
+  /* React mounts into #root, so the nav/footer siblings of <main> live there,
+     not directly under <body>. */
+  .printing-policy #root > *:not(main),
+  .printing-policy main > *:not(#policy) {
+    display: none !important;
+  }
+
+  .printing-policy #policy {
+    border: 0 !important;
+    background: none !important;
+    padding: 0 !important;
+  }
+
+  /* The section header repeats the title the print block already carries. */
+  .printing-policy #policy > div > header {
+    display: none;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid-page;
+  }
+
+  li,
+  .paper-card,
+  .paper-card-soft {
+    break-inside: avoid-page;
+  }
+}
+
+.print-only {
+  display: none;
+}
